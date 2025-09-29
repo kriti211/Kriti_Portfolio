@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AR/VR Portfolio</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Model Viewer for AR Try-On -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+  <style>
+  body {
+    /* background: linear-gradient(135deg, #667eea, #764ba2); */
+    background: linear-gradient(135deg, #484c4b, #000000);
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  header {
+    position: relative;
+    height: 70px; /* taller header */
+    background-color: #000000;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    overflow: hidden;
+  }
+
+  /* Particle animation container */
+  .particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+
+  .name, .social-links, .portfolio {
+    position: relative;
+    z-index: 1; /* above particles */
+    opacity: 0;
+    animation: fadeIn 1.5s forwards;
+  }
+
+  .name {
+    font-size: 32px;
+    font-weight: bold;
+    animation-delay: 0.3s;
+  }
+
+  .social-links a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+    animation-delay: 0.6s;
+  }
+
+  .portfolio {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: bold;
+    animation-delay: 0.9s;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* Simple floating particle style */
+  .particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    animation: float 6s linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-100px) translateX(50px); }
+    100% { transform: translateY(0) translateX(0); }
+  }
+    .container {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .card-content {
+      padding: 1rem 1.2rem;
+      flex: 1;
+    }
+    .card-content h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .card-content p {
+      margin: 0.5rem 0 0;
+      font-size: 0.95rem;
+      color: #555;
+    }
+    .card-actions {
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    .btn-try {
+      background: #6366f1;
+      color: white;
+    }
+    .btn-try:hover {
+      background: #4f46e5;
+    }
+    .btn-link {
+      background: #e5e7eb;
+    }
+    .btn-link:hover {
+      background: #d1d5db;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 700px;
+      width: 90%;
+      padding: 1rem;
+      position: relative;
+    }
+    .modal-content h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.2rem;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px; right: 15px;
+      font-size: 1.5rem;
+      color: #555;
+      cursor: pointer;
+    }
+    model-viewer {
+      width: 100%;
+      height: 400px;
+      border-radius: 12px;
+      background: #f9fafb;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="name">Kriti Sodani</div>
+  
+  <div class="social-links">
+    <a href="https://www.snapchat.com/add/sodanikriti?share_id=KQo38InzkJI&locale=en-IN" target="_blank">Snapchat</a>
+    <a href="https://www.linkedin.com/in/kriti-sodani-ba4847259?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank">LinkedIn</a>
+  </div>
+
+  <div class="portfolio">My AR Portfolio</div>
+
+  <div class="particles" id="particles"></div>
+</header>
+
+  <div class="container">
+    <!-- Example Project 1 -->
+    <div class="card">
+      <img src="Cap Image.jpg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>VoiceCap</h2>
+        <p>Change your cap color with just your voice! Simply say a color, and watch your cap instantly transform. A fun, hands-free way to try endless styles.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=d11319dafd984a0984ef91611e2b2d63&metadata=01')">
+  Try On
+</button>
+
+        <a href="Cap demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+    <!-- Example Project 2 -->
+    <div class="card">
+      <img src="Kitkat image.jpeg" alt="AR Project Preview">
+      <div class="card-content">
+        <h2>Kitkat Scan</h2>
+        <p>Simply scan a KitKat wrapper and instantly see its calories on screen. A quick and fun way to stay aware of what you snack on!</p>
+      </div>
+      <div class="card-actions">
+         <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=e883b0a6ced1404facc15897312f45c5&metadata=01')">
+  Try On
+</button>
+        <a href="Kitkat demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+        <!-- Example Project 3 -->
+    <div class="card">
+      <img src="shoes image'.jpeg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>TryKicks</h2>
+        <p>Slip into virtual style! Try on shoes instantly and see how they look on your feet before making a move.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=d73b4b7a57034f778f431952e5e514c0&metadata=01')">
+  Try On
+</button>
+
+        <a href="Shoes demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+        <!-- Example Project 4 -->
+    <div class="card">
+      <img src="dinning image.jpg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>AR DineSpace</h2>
+        <p>Try dining tables virtually and style your space in seconds.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=c1190ad04b3a47e48b4f7bda96aa5a0a&metadata=01')">
+  Try On
+</button>
+
+        <a href="Dinning demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+            <!-- Example Project 5 -->
+    <div class="card">
+      <img src="Name image.jpeg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Fluttering Name</h2>
+        <p>Scan any nameplate and watch your name come to life as vibrant 3D butterflies! Bring a magical, animated touch to everyday names and make them flutter in style.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=8910e8ef1a654257b4ed644a5f61d9aa&metadata=01')">
+  Try On
+</button>
+
+        <a href="name demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+            <!-- Example Project 6 -->
+    <div class="card">
+      <img src="lip image.jpeg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Lip Lab</h2>
+        <p>Try on a variety of lipstick shades instantly and find your perfect look! Experiment with colors and see your lips transform in real-time.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=832fd18e10be4c269dc5c2b70997e998&metadata=01')">
+  Try On
+</button>
+
+        <a href="lip demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+                <!-- Example Project 7 -->
+    <div class="card">
+      <img src="snow image.jpg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Snowy Sphere</h2>
+        <p>Step inside a mesmerizing 360° snow-covered city and explore every corner in stunning detail. Experience winter like never before!</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=b49e974af0c0432fa3d5bf44cf6fd9de&metadata=01')">
+  Try On
+</button>
+
+        <a href="snow demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+                <!-- Example Project 8 -->
+    <div class="card">
+      <img src="home image.jpeg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Tap & Transform Home</h2>
+        <p>Scan any space and watch your dream home take shape! Tap to reveal the final structure and see your vision come to life in 3D.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=ce35889d5467456f98191faed5729016&metadata=01')">
+  Try On
+</button>
+
+        <a href="home demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+                <!-- Example Project 9 -->
+    <div class="card">
+      <img src="mask image.jpg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>GlowUp Mask</h2>
+        <p>Apply the mask and watch your skin transform! In just 3 seconds, pimples disappear and your face looks smooth and radiant.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=4cf9c75bbd274438ae897162b5afb3b4&metadata=01')">
+  Try On
+</button>
+
+        <a href="mask demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+                    <!-- Example Project 10 -->
+    <div class="card">
+      <img src="err image.png" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Earring Elegance</h2>
+        <p>Try on a variety of earrings instantly and see which style suits you best! Experiment with shapes, colors, and designs in real-time.</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=7ef3724d45d14e42ae68453011483c06&metadata=01')">
+  Try On
+</button>
+
+        <a href="ear demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+                    <!-- Example Project 11 -->
+    <div class="card">
+      <img src="glasses image.png" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Glassy Try-On</h2>
+        <p>Instantly try on stylish glasses and find your perfect look!</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=ac386e8ed2494c4bb107b4bc502236b2&metadata=01')">
+  Try On
+</button>
+
+        <a href="glasses demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+
+                    <!-- Example Project 12 -->
+    <div class="card">
+      <img src="funny image.jpg" alt="VR Project Preview">
+      <div class="card-content">
+        <h2>Funny faces</h2>
+        <p>Transform your face into a hilarious, laugh-out-loud version of yourself!</p>
+      </div>
+      <div class="card-actions">
+ <button class="btn btn-try" onclick="window.open('https://www.snapchat.com/unlock/?type=SNAPCODE&uuid=4cf9c75bbd274438ae897162b5afb3b4&metadata=01')">
+  Try On
+</button>
+
+        <a href="funny demo.mp4" target="_blank" class="btn btn-link">View Demo</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="tryOnModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeTryOn()">&times;</span>
+      <h3 id="modelTitle">3D Model</h3>
+      <model-viewer id="modelViewer" ar ar-modes="webxr scene-viewer quick-look" camera-controls autoplay></model-viewer>
+    </div>
+  </div>
+
+  <script>
+      // Generate random particles
+  const particlesContainer = document.getElementById('particles');
+  for(let i=0; i<30; i++) {
+    let particle = document.createElement('div');
+    particle.classList.add('particle');
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.top = Math.random() * 100 + '%';
+    particle.style.animationDuration = (3 + Math.random() * 3) + 's';
+    particlesContainer.appendChild(particle);
+  }
+
+
+    const modal = document.getElementById("tryOnModal");
+    const modelViewer = document.getElementById("modelViewer");
+    const modelTitle = document.getElementById("modelTitle");
+
+    function openTryOn(modelUrl, title) {
+      modelViewer.src = modelUrl;
+      modelTitle.textContent = title;
+      modal.style.display = "flex";
+    }
+
+    function closeTryOn() {
+      modal.style.display = "none";
+      modelViewer.src = ""; // stop model when closed
+    }
+
+    // Close when clicking outside modal
+    window.onclick = function(e) {
+      if (e.target === modal) {
+        closeTryOn();
+      }
+    }
+  </script>
+</body>
+</html>
